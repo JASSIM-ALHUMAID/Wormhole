@@ -61,12 +61,21 @@ StyledRect {
                     selectionColor: Qt.alpha(Colours.palette.m3primary, 0.4)
                     selectedTextColor: color
                     focus: root.dialog.saveMode && !root.dialog.directoryOnly
-                    onTextChanged: root.dialog.saveName = text
+                    onTextEdited: root.dialog.saveName = text
                     onAccepted: root.commitSave()
                     Component.onCompleted: {
                         if (focus) {
                             forceActiveFocus();
                             selectAll();
+                        }
+                    }
+
+                    Connections {
+                        target: root.dialog
+                        function onSaveNameChanged() {
+                            if (saveNameInput.text !== root.dialog.saveName) {
+                                saveNameInput.text = root.dialog.saveName;
+                            }
                         }
                     }
                 }

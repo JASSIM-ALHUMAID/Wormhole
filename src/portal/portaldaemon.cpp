@@ -67,14 +67,16 @@ bool PortalDaemon::start() {
             ctrl, [ctrl](const QString& handle, const QString& title,
                          const QStringList& filters, const QString& filterLabel,
                          bool directoryOnly, bool multiple, const QString& initialDir) {
-        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
+        Q_UNUSED(multiple)
         ctrl->setPortalHandle(handle);
         ctrl->setTitle(title);
         ctrl->setFilters(filters);
         ctrl->setFilterLabel(filterLabel);
         ctrl->setDirectoryOnly(directoryOnly);
+        ctrl->setSuggestedName(QString());
         ctrl->setInitialDirectory(initialDir);
         ctrl->setSaveMode(false);
+        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
     });
 
     connect(m_fileChooser, &FileChooserPortal::saveFileRequested,
@@ -85,6 +87,7 @@ bool PortalDaemon::start() {
         ctrl->setTitle(title);
         ctrl->setFilters(filters);
         ctrl->setFilterLabel(filterLabel);
+        ctrl->setDirectoryOnly(false);
         ctrl->setSuggestedName(suggestedName);
         ctrl->setInitialDirectory(initialDir);
         ctrl->setSaveMode(true);
@@ -97,12 +100,13 @@ bool PortalDaemon::start() {
             ctrl, [ctrl](const QString& handle, const QString& title,
                          const QStringList& fileList, const QString& initialDir) {
         Q_UNUSED(fileList)
-        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
         ctrl->setPortalHandle(handle);
         ctrl->setTitle(title);
+        ctrl->setSuggestedName(QString());
         ctrl->setInitialDirectory(initialDir);
         ctrl->setDirectoryOnly(true);
         ctrl->setSaveMode(true);
+        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
     });
 
     connect(ctrl, &wormhole::core::AppController::portalRequestFinished,
