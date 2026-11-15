@@ -33,7 +33,7 @@ StyledRect {
 
         RowLayout {
             Layout.fillWidth: true
-            visible: root.dialog.saveMode
+            visible: root.dialog.saveMode && !root.dialog.directoryOnly
             spacing: Tokens.spacing.small
 
             StyledText {
@@ -208,7 +208,7 @@ StyledRect {
             implicitHeight: selectText.implicitHeight + Tokens.padding.medium * 2
 
             StateLayer {
-                disabled: root.dialog.saveMode
+                disabled: (root.dialog.saveMode && !root.dialog.directoryOnly)
                     ? (root.dialog.inRecent || root.dialog.saveName.trim().length === 0)
                     : !root.dialog.selectionValid
                 onClicked: {
@@ -216,7 +216,7 @@ StyledRect {
                                 "selectionValid=", root.dialog.selectionValid,
                                 "directoryOnly=", root.dialog.directoryOnly,
                                 "disabled=", disabled)
-                    if (root.dialog.saveMode) {
+                    if (root.dialog.saveMode && !root.dialog.directoryOnly) {
                         root.commitSave();
                     } else if (root.dialog.selectionValid) {
                         if (root.dialog.directoryOnly) {
@@ -241,11 +241,11 @@ StyledRect {
                 anchors.centerIn: parent
                 anchors.margins: Tokens.padding.medium
 
-                text: root.dialog.saveMode
+                text: (root.dialog.saveMode && !root.dialog.directoryOnly)
                     ? (root.dialog.saveWouldOverwrite ? qsTr("Overwrite") : qsTr("Save"))
                     : (root.dialog.directoryOnly ? qsTr("Select Folder") : qsTr("Select"))
                 color: {
-                    if (root.dialog.saveMode) {
+                    if (root.dialog.saveMode && !root.dialog.directoryOnly) {
                         if (root.dialog.inRecent || root.dialog.saveName.trim().length === 0)
                             return Colours.palette.m3outline;
                         return root.dialog.saveWouldOverwrite ? Colours.palette.m3error : Colours.palette.m3onSurface;
