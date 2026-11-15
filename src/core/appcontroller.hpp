@@ -215,6 +215,7 @@ public:
     Q_INVOKABLE void setSort(int field, bool descending);
 
     Q_INVOKABLE static bool fileExists(const QString& path);
+    Q_INVOKABLE static bool matchesFilters(const QString& fileName, const QStringList& patterns);
     Q_INVOKABLE static QString toFileUri(const QString& path);
     Q_INVOKABLE QStringList buildSelectedUris(const QString& path) const;
 
