@@ -174,6 +174,9 @@ int main(int argc, char* argv[]) {
 
         wormhole::screencast::PipeWireStreamManager::instance()->initialize();
 
+        // The daemon has to outlive its dialogs: closing the window of one must not end it
+        app.setQuitOnLastWindowClosed(false);
+
         wormhole::portal::PortalDaemon daemon;
         if (!daemon.start()) {
             return 1;

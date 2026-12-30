@@ -62,6 +62,12 @@ Window {
         }
     }
 
+    // Closing the window is the same as cancelling, so the app that asked gets its answer
+    onClosing: close => {
+        close.accepted = false;
+        finishDialog({}, 1);
+    }
+
     onVisibleChanged: {
         if (visible && !isFullscreenOverlay) {
             window.x = (Screen.width - window.width) / 2;
@@ -69,6 +75,7 @@ Window {
         }
     }
 
+    // The only Escape shortcut: a second one on the same key would stop both from working
     Shortcut {
         sequence: "Escape"
         enabled: window.visible
