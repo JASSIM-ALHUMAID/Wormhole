@@ -58,8 +58,17 @@ StyledRect {
                     font: Tokens.font.body.medium
                     selectByMouse: true
                     clip: true
+                    selectionColor: Qt.alpha(Colours.palette.m3primary, 0.4)
+                    selectedTextColor: color
+                    focus: root.dialog.saveMode && !root.dialog.directoryOnly
                     onTextChanged: root.dialog.saveName = text
                     onAccepted: root.commitSave()
+                    Component.onCompleted: {
+                        if (focus) {
+                            forceActiveFocus();
+                            selectAll();
+                        }
+                    }
                 }
             }
 

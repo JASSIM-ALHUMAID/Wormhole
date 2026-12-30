@@ -557,27 +557,29 @@ Item {
     }
 
     function triggerAcceptOrOpen() {
-        if (currentItem && currentItem.modelData) {
-            if (currentItem.modelData.isDir) {
-                if (root.dialog.directoryOnly) {
-                    root.dialog.accepted(currentItem.modelData.path);
-                } else {
-                    root.openFolder(currentItem.modelData);
-                }
-                return;
+        if (root.dialog.directoryOnly) {
+            if (currentItem && currentItem.modelData && currentItem.modelData.isDir) {
+                root.dialog.accepted(currentItem.modelData.path);
+            } else if (root.dialog.selectionValid) {
+                root.dialog.accepted(root.dialog.currentPath);
             }
+            return;
         }
 
-        if (root.dialog.selectionValid) {
-            if (root.dialog.directoryOnly) {
-                if (currentItem && currentItem.modelData && currentItem.modelData.isDir) {
-                    root.dialog.accepted(currentItem.modelData.path);
-                } else {
-                    root.dialog.accepted(root.dialog.currentPath);
-                }
-            } else if (currentItem && currentItem.modelData) {
-                root.dialog.accepted(currentItem.modelData.path);
-            }
+        if (currentItem && currentItem.modelData && currentItem.modelData.isDir) {
+            root.openFolder(currentItem.modelData);
+            return;
+        }
+
+        if (root.dialog.saveMode) {
+            const name = root.dialog.saveName.trim();
+            if (!root.dialog.inRecent && name.length > 0 && name.indexOf("/") < 0)
+                root.dialog.accepted(root.dialog.savePath);
+            return;
+        }
+
+        if (root.dialog.selectionValid && currentItem && currentItem.modelData) {
+            root.dialog.accepted(currentItem.modelData.path);
         }
     }
 
