@@ -18,10 +18,12 @@ Item {
         showHidden: root.dialog.showHidden
         caseSensitiveSort: AppController.caseSensitiveSort
         showDirsFirst: AppController.showDirsFirst
-        onPathChanged: {
-            if (viewLoader.item)
-                viewLoader.item.currentIndex = -1;
-        }
+        sortField: AppController.sortField
+        sortOrder: AppController.sortDescending ? Qt.DescendingOrder : Qt.AscendingOrder
+        onPathChanged: root.clearSelection()
+        // The selection is a row number, so it would land on another file once the rows move
+        onSortFieldChanged: root.clearSelection()
+        onSortOrderChanged: root.clearSelection()
     }
 
     StyledRect {
@@ -532,6 +534,11 @@ Item {
                 }
             }
         }
+    }
+
+    function clearSelection() {
+        if (viewLoader.item)
+            viewLoader.item.currentIndex = -1;
     }
 
     function handleItemClick(file) {

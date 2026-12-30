@@ -40,6 +40,8 @@ class AppController : public QObject {
     Q_PROPERTY(bool caseSensitiveSort READ caseSensitiveSort WRITE setCaseSensitiveSort NOTIFY caseSensitiveSortChanged)
     Q_PROPERTY(bool showDirsFirst READ showDirsFirst WRITE setShowDirsFirst NOTIFY showDirsFirstChanged)
     Q_PROPERTY(int viewMode READ viewMode WRITE setViewMode NOTIFY viewModeChanged)
+    Q_PROPERTY(int sortField READ sortField NOTIFY sortChanged)
+    Q_PROPERTY(bool sortDescending READ sortDescending NOTIFY sortChanged)
 
     // ScreenCast Specific
     Q_PROPERTY(uint availableSourceTypes READ availableSourceTypes WRITE setAvailableSourceTypes NOTIFY availableSourceTypesChanged)
@@ -204,6 +206,10 @@ public:
     int viewMode() const { return m_viewMode; }
     void setViewMode(int mode);
 
+    int sortField() const { return m_sortField; }
+    bool sortDescending() const { return m_sortDescending; }
+    Q_INVOKABLE void setSort(int field, bool descending);
+
     Q_INVOKABLE static bool fileExists(const QString& path);
 
     Q_INVOKABLE void accept(const QVariantMap& results = {});
@@ -254,6 +260,7 @@ signals:
     void caseSensitiveSortChanged();
     void showDirsFirstChanged();
     void viewModeChanged();
+    void sortChanged();
 
     void portalHandleChanged();
     void portalRequestFinished(const QString& handlePath, quint32 response, const QVariantMap& results);
@@ -310,6 +317,8 @@ private:
     bool m_caseSensitiveSort = false;
     bool m_showDirsFirst = true;
     int m_viewMode = 0;
+    int m_sortField = 0;
+    bool m_sortDescending = false;
 };
 
 } // namespace wormhole::core

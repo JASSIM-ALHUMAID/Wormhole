@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
+import wormhole
 import "../"
+import "../controls"
 
 StyledRect {
     id: root
@@ -155,6 +157,69 @@ StyledRect {
             }
         }
 
+        // Sort menu. Recent files always stay newest first, so there is nothing to sort there
+        Item {
+            id: sortButton
+
+            visible: !root.dialog.currentPath.startsWith("recent:")
+            implicitWidth: implicitHeight
+            implicitHeight: sortIcon.implicitHeight + Tokens.padding.small
+
+            StateLayer {
+                id: sortHover
+                radius: Tokens.rounding.medium
+                onClicked: {
+                    sortMenu.active = sortMenu.items.find(i => i.field === AppController.sortField) ?? null;
+                    sortMenu.expanded = !sortMenu.expanded;
+                }
+            }
+
+            MaterialIcon {
+                id: sortIcon
+
+                anchors.centerIn: parent
+                text: "sort"
+                color: Colours.palette.m3onSurface
+            }
+
+            StyledToolTip {
+                text: qsTr("Sort by")
+                visible: sortHover.containsMouse && !sortMenu.expanded
+            }
+
+            Menu {
+                id: sortMenu
+
+                attachTo: sortButton
+                marginY: Tokens.spacing.extraSmall
+
+                items: [
+                    SortItem {
+                        text: qsTr("Name")
+                        icon: "sort_by_alpha"
+                        field: FileSystemModel.SortByName
+                    },
+                    SortItem {
+                        text: qsTr("Date modified")
+                        icon: "schedule"
+                        field: FileSystemModel.SortByDate
+                        descendingFirst: true
+                    },
+                    SortItem {
+                        text: qsTr("Size")
+                        icon: "database"
+                        field: FileSystemModel.SortBySize
+                        descendingFirst: true
+                    },
+                    SortItem {
+                        text: qsTr("Type")
+                        icon: "category"
+                        field: FileSystemModel.SortByType
+                    }
+                ]
+            }
+        }
+
         // View mode toggle
         Item {
             implicitWidth: implicitHeight
@@ -209,5 +274,15 @@ StyledRect {
                 visible: hiddenHover.containsMouse
             }
         }
+    }
+
+    // Picking the current field again flips its order
+    component SortItem: MenuItem {
+        required property int field
+        property bool descendingFirst
+        readonly property bool current: AppController.sortField === field
+
+        trailingIcon: !current ? "" : AppController.sortDescending ? "arrow_downward" : "arrow_upward"
+        onClicked: AppController.setSort(field, current ? !AppController.sortDescending : descendingFirst)
     }
 }

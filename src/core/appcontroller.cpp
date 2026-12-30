@@ -20,6 +20,8 @@ AppController::AppController(QObject* parent)
     : QObject(parent) {
     QSettings settings("astra-wormhole", "wormhole");
     m_viewMode = settings.value("session/viewMode", 0).toInt();
+    m_sortField = settings.value("session/sortField", 0).toInt();
+    m_sortDescending = settings.value("session/sortDescending", false).toBool();
 }
 
 void AppController::setDialogMode(DialogMode mode) {
@@ -274,6 +276,18 @@ void AppController::setViewMode(int mode) {
         QSettings settings("astra-wormhole", "wormhole");
         settings.setValue("session/viewMode", m_viewMode);
     }
+}
+
+void AppController::setSort(int field, bool descending) {
+    if (m_sortField == field && m_sortDescending == descending)
+        return;
+
+    m_sortField = field;
+    m_sortDescending = descending;
+    emit sortChanged();
+    QSettings settings("astra-wormhole", "wormhole");
+    settings.setValue("session/sortField", m_sortField);
+    settings.setValue("session/sortDescending", m_sortDescending);
 }
 
 void AppController::setPortalHandle(const QString& handle) {

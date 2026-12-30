@@ -656,6 +656,10 @@ QList<FileSystemEntry*> FileSystemModel::filterAndSortOnly(const QList<FileSyste
             return a->isDir();
         }
 
+        // Folders show no size, so sorting them by it would look random
+        if (m_sortField == SortBySize && a->isDir() && b->isDir())
+            return compareText(a->name(), b->name()) < 0;
+
         int res = 0;
         switch (m_sortField) {
         case SortByName:
