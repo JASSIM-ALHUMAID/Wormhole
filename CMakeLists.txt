@@ -246,6 +246,7 @@ qt_add_qml_module(wormhole_app
         qml/components/containers/VerticalFadeFlickable.qml
         qml/components/containers/VerticalFadeGridView.qml
         qml/components/containers/VerticalFadeListView.qml
+        qml/components/containers/WheelScroller.qml
         qml/components/controls/ButtonBase.qml
         qml/components/controls/ButtonGroup.qml
         qml/components/controls/ButtonGroupItem.qml

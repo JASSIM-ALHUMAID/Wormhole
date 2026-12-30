@@ -6,6 +6,8 @@ GridView {
     id: root
 
     property real fadeAmount: 0.2
+    // Whether the wheel or trackpad is moving the content right now
+    readonly property alias wheelScrolling: scroller.active
 
     property real topFadeOpacity: fadeShouldBeActive(true) ? 0 : 1
     property real bottomFadeOpacity: fadeShouldBeActive(false) ? 0 : 1
@@ -18,6 +20,12 @@ GridView {
         if (isStart)
             return visibleArea.yPosition > 0;
         return visibleArea.yPosition + visibleArea.heightRatio < 1;
+    }
+
+    WheelScroller {
+        id: scroller
+
+        flickable: root
     }
 
     layer.enabled: true

@@ -6,6 +6,8 @@ ListView {
     id: root
 
     property real fadeAmount: 0.2
+    // Whether the wheel or trackpad is moving the content right now
+    readonly property alias wheelScrolling: scroller.active
 
     property real topFadeOpacity: fadeShouldBeActive(true) ? 0 : 1
     property real bottomFadeOpacity: fadeShouldBeActive(false) ? 0 : 1
@@ -22,6 +24,12 @@ ListView {
     flickableDirection: Flickable.VerticalFlick
     flickDeceleration: 5000
     orientation: ListView.Vertical
+
+    WheelScroller {
+        id: scroller
+
+        flickable: root
+    }
 
     layer.enabled: true
     layer.effect: Mask {

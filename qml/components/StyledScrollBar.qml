@@ -14,11 +14,21 @@ T.ScrollBar {
 
     readonly property bool isVertical: root.orientation === Qt.Vertical
 
+    // WheelScroller moves the content itself, so `moving` stays false for the wheel and trackpad
+    readonly property bool scrolling: flickable !== null && (flickable.moving || flickable.wheelScrolling === true)
+
+    onScrollingChanged: {
+        if (scrolling)
+            shouldBeActive = true;
+        else
+            hideDelay.restart();
+    }
+
     onHoveredChanged: {
         if (hovered)
             shouldBeActive = true;
         else
-            shouldBeActive = flickable.moving;
+            shouldBeActive = scrolling;
     }
 
     onPositionChanged: {
@@ -117,22 +127,11 @@ T.ScrollBar {
         target: root.flickable
     }
 
-    Connections {
-        function onMovingChanged() {
-            if (root.flickable && root.flickable.moving)
-                root.shouldBeActive = true;
-            else
-                hideDelay.restart();
-        }
-
-        target: root.flickable
-    }
-
     Timer {
         id: hideDelay
 
         interval: 600
-        onTriggered: root.shouldBeActive = (root.flickable && root.flickable.moving) || root.hovered
+        onTriggered: root.shouldBeActive = root.scrolling || root.hovered
     }
 
     MouseArea {
