@@ -143,7 +143,7 @@ StyledRect {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.leftMargin: (homeIcon.active || rootIcon.active) ? Tokens.padding.extraSmall : Tokens.padding.medium
 
-                                text: (folder.index === 0 && folder.modelData === "") ? qsTr("Root") : folder.modelData
+                                text: (folder.index === 0 && folder.modelData === "") ? qsTr("Root") : (folder.index === 0 && root.dialog.inRecent) ? qsTr("Recent") : folder.modelData
                                 color: folder.index < root.dialog.cwd.length - 1 ? Colours.palette.m3onSurfaceVariant : Colours.palette.m3onSurface
                                 font: Tokens.font.body.builders.small.weight(Font.Bold).build()
                             }

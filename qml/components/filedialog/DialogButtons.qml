@@ -11,7 +11,7 @@ StyledRect {
     required property var folder
 
     function commitSave() {
-        if (!root.dialog.saveMode)
+        if (!root.dialog.saveMode || root.dialog.inRecent)
             return;
         const name = root.dialog.saveName.trim();
         if (name.length === 0 || name.indexOf("/") >= 0)
@@ -191,7 +191,7 @@ StyledRect {
 
             StateLayer {
                 disabled: root.dialog.saveMode
-                    ? root.dialog.saveName.trim().length === 0
+                    ? (root.dialog.inRecent || root.dialog.saveName.trim().length === 0)
                     : !root.dialog.selectionValid
                 onClicked: {
                     console.log("SELECT CLICKED: saveMode=", root.dialog.saveMode,
@@ -228,7 +228,7 @@ StyledRect {
                     : (root.dialog.directoryOnly ? qsTr("Select Folder") : qsTr("Select"))
                 color: {
                     if (root.dialog.saveMode) {
-                        if (root.dialog.saveName.trim().length === 0)
+                        if (root.dialog.inRecent || root.dialog.saveName.trim().length === 0)
                             return Colours.palette.m3outline;
                         return root.dialog.saveWouldOverwrite ? Colours.palette.m3error : Colours.palette.m3onSurface;
                     }

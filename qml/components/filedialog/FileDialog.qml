@@ -8,6 +8,8 @@ StyledRect {
 
     property var cwd: ["Home"]
     readonly property string currentPath: cwdToPath(cwd)
+    // Recent is a list of files from all over, not a folder that can be picked or saved into
+    readonly property bool inRecent: currentPath.startsWith("recent:")
     property string initialDirectory: AppController.initialDirectory
     property string filterLabel: AppController.filterLabel
     property var filters: AppController.filters
@@ -26,6 +28,7 @@ StyledRect {
 
     function pathToCwd(fullPath) {
         if (!fullPath || fullPath === "") return ["Home"];
+        if (fullPath.startsWith("recent:")) return [fullPath];
         let home = FileUtils.home;
         if (fullPath === home) return ["Home"];
         if (fullPath.startsWith(home + "/")) {
@@ -51,7 +54,7 @@ StyledRect {
     readonly property bool selectionValid: {
         const file = folderContents.currentItem?.modelData;
         if (directoryOnly) {
-            return true;
+            return !inRecent || (file?.isDir ?? false);
         }
         if (!file)
             return false;

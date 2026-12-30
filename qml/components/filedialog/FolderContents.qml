@@ -544,14 +544,16 @@ Item {
     function handleItemClick(file) {
         if (!file) return;
         if (file.isDir) {
-            let newCwd = root.dialog.cwd.slice();
-            newCwd.push(file.name);
-            root.dialog.cwd = newCwd;
+            root.openFolder(file);
         } else if (root.dialog.saveMode) {
             root.dialog.saveName = file.name;
         } else if (root.dialog.selectionValid && !root.dialog.directoryOnly) {
             root.dialog.accepted(file.path);
         }
+    }
+
+    function openFolder(folder) {
+        root.dialog.cwd = root.dialog.inRecent ? root.dialog.pathToCwd(folder.path) : root.dialog.cwd.concat([folder.name]);
     }
 
     function triggerAcceptOrOpen() {
@@ -560,9 +562,7 @@ Item {
                 if (root.dialog.directoryOnly) {
                     root.dialog.accepted(currentItem.modelData.path);
                 } else {
-                    let newCwd = root.dialog.cwd.slice();
-                    newCwd.push(currentItem.modelData.name);
-                    root.dialog.cwd = newCwd;
+                    root.openFolder(currentItem.modelData);
                 }
                 return;
             }
