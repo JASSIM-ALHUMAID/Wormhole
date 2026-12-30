@@ -73,6 +73,12 @@ StyledRect {
 
     Connections {
         target: AppController
+        // The name field writes back to saveName, which breaks saveName's binding to
+        // suggestedName. Pick up the name of each new save request explicitly.
+        function onSuggestedNameChanged() {
+            if (AppController.saveMode)
+                root.saveName = AppController.suggestedName;
+        }
         function onInitialDirectoryChanged() {
             if (AppController.initialDirectory && AppController.initialDirectory.length > 0) {
                 root.cwd = root.pathToCwd(AppController.initialDirectory);

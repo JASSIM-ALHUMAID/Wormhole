@@ -81,7 +81,6 @@ bool PortalDaemon::start() {
             ctrl, [ctrl](const QString& handle, const QString& title,
                          const QStringList& filters, const QString& filterLabel,
                          const QString& suggestedName, const QString& initialDir) {
-        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
         ctrl->setPortalHandle(handle);
         ctrl->setTitle(title);
         ctrl->setFilters(filters);
@@ -89,6 +88,9 @@ bool PortalDaemon::start() {
         ctrl->setSuggestedName(suggestedName);
         ctrl->setInitialDirectory(initialDir);
         ctrl->setSaveMode(true);
+        // Set the dialog mode last: it creates the QML FileDialog, which reads
+        // suggestedName, initialDirectory and saveMode when it is constructed.
+        ctrl->setDialogMode(wormhole::core::AppController::DialogMode::FileChooser);
     });
 
     connect(m_fileChooser, &FileChooserPortal::saveFilesRequested,
