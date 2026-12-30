@@ -370,6 +370,9 @@ Item {
         VerticalFadeListView {
             id: listView
 
+            // Grows to the widest date shown, so a long date format never runs into the size column
+            property real dateColumnWidth: 100
+
             property alias currentItem: listView.currentItem
 
             clip: true
@@ -502,13 +505,16 @@ Item {
                         }
 
                         StyledText {
-                            Layout.preferredWidth: 100
+                            Layout.leftMargin: Tokens.spacing.small
+                            Layout.preferredWidth: listView.dateColumnWidth
                             Layout.alignment: Qt.AlignVCenter
+
+                            onImplicitWidthChanged: listView.dateColumnWidth = Math.max(listView.dateColumnWidth, Math.ceil(implicitWidth))
 
                             text: listDelegate.modelData ? (listDelegate.modelData.formattedDate || "") : ""
                             color: Colours.palette.m3onSurfaceVariant
                             font: Tokens.font.body.small
-                            horizontalAlignment: Text.AlignRight
+                            horizontalAlignment: Text.AlignLeft
                             verticalAlignment: Text.AlignVCenter
                         }
 
