@@ -515,4 +515,29 @@ int FileUtils::queryKeyboardModifiers() {
     return static_cast<int>(QGuiApplication::queryKeyboardModifiers());
 }
 
+QString FileUtils::createDirectory(const QString& parentPath, const QString& baseName) {
+    if (parentPath.isEmpty() || parentPath.startsWith(QStringLiteral("recent:")))
+        return {};
+
+    QDir parent(parentPath);
+    if (!parent.exists())
+        return {};
+
+    QString base = baseName.trimmed();
+    if (base.isEmpty())
+        base = QStringLiteral("New Folder");
+    if (base == QLatin1String(".") || base == QLatin1String("..")
+        || base.contains(QLatin1Char('/')) || base.contains(QLatin1Char('\\'))
+        || base.contains(QChar(0)))
+        return {};
+
+    QString name = base;
+    for (int n = 2; parent.exists(name); ++n)
+        name = QStringLiteral("%1 %2").arg(base).arg(n);
+
+    if (!parent.mkdir(name))
+        return {};
+    return parent.absoluteFilePath(name);
+}
+
 } // namespace wormhole::core

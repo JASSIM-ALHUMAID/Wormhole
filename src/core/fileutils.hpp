@@ -75,6 +75,7 @@ public:
     Q_INVOKABLE static QVariantList getPathSuggestions(const QString& input, const QString& currentDir = QString());
     Q_INVOKABLE static QString getCompletedPath(const QString& input, const QString& currentDir = QString());
     Q_INVOKABLE static int queryKeyboardModifiers();
+    Q_INVOKABLE static QString createDirectory(const QString& parentPath, const QString& baseName = QStringLiteral("New Folder"));
 };
 
 } // namespace wormhole::core

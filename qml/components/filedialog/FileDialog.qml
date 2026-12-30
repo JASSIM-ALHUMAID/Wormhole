@@ -51,6 +51,13 @@ StyledRect {
         }
     }
 
+    function createFolder() {
+        if (inRecent) return;
+        const created = FileUtils.createDirectory(currentPath);
+        if (created.length > 0)
+            console.log("Created folder:", created);
+    }
+
     readonly property bool selectionValid: {
         const file = folderContents.currentItem?.modelData;
         if (directoryOnly) {
@@ -100,6 +107,13 @@ StyledRect {
         enabled: root.visible
         context: Qt.ApplicationShortcut
         onActivated: root.showHidden = !root.showHidden
+    }
+
+    Shortcut {
+        sequence: "Ctrl+Shift+N"
+        enabled: root.visible && !root.inRecent
+        context: Qt.ApplicationShortcut
+        onActivated: root.createFolder()
     }
 
     Shortcut {

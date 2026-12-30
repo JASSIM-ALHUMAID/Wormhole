@@ -157,6 +157,34 @@ StyledRect {
             }
         }
 
+        // New folder
+        Item {
+            id: newFolderButton
+
+            visible: !root.dialog.currentPath.startsWith("recent:")
+            implicitWidth: implicitHeight
+            implicitHeight: newFolderIcon.implicitHeight + Tokens.padding.small
+
+            StateLayer {
+                id: newFolderHover
+                radius: Tokens.rounding.medium
+                onClicked: root.dialog.createFolder()
+            }
+
+            MaterialIcon {
+                id: newFolderIcon
+
+                anchors.centerIn: parent
+                text: "create_new_folder"
+                color: Colours.palette.m3onSurface
+            }
+
+            StyledToolTip {
+                text: qsTr("New folder (Ctrl+Shift+N)")
+                visible: newFolderHover.containsMouse
+            }
+        }
+
         // Sort menu. Recent files always stay newest first, so there is nothing to sort there
         Item {
             id: sortButton
