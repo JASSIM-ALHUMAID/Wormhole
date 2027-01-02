@@ -162,7 +162,7 @@ int main(int argc, char* argv[]) {
         engine.addImageProvider(QStringLiteral("thumb"), new wormhole::core::ThumbnailImageProvider());
 
         auto* fileUtils = new wormhole::core::FileUtils(&app);
-        auto* driveManager = new wormhole::core::DriveManager(&app);
+        auto* driveManager = wormhole::core::DriveManager::instance();
 
         engine.rootContext()->setContextProperty(QStringLiteral("Colours"), colours);
         engine.rootContext()->setContextProperty(QStringLiteral("Tokens"), tokens);
@@ -381,7 +381,7 @@ int main(int argc, char* argv[]) {
     engine.addImageProvider(QStringLiteral("thumb"), new wormhole::core::ThumbnailImageProvider());
 
     auto* fileUtils = new wormhole::core::FileUtils(&app);
-    auto* driveManager = new wormhole::core::DriveManager(&app);
+    auto* driveManager = wormhole::core::DriveManager::instance();
 
     engine.rootContext()->setContextProperty(QStringLiteral("Colours"), colours);
     engine.rootContext()->setContextProperty(QStringLiteral("Tokens"), tokens);

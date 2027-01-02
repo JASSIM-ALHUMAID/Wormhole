@@ -123,6 +123,8 @@ qt_add_executable(wormhole_app
     src/core/recentfiles.cpp
     src/core/placesmodel.hpp
     src/core/placesmodel.cpp
+    src/core/driveutils.hpp
+    src/core/driveutils.cpp
     src/core/drivemanager.hpp
     src/core/drivemanager.cpp
 
@@ -283,6 +285,7 @@ qt_add_qml_module(wormhole_app
         qml/components/effects/Mask.qml
         qml/components/filedialog/CurrentItem.qml
         qml/components/filedialog/DialogButtons.qml
+        qml/components/filedialog/DriveOptionsMenu.qml
         qml/components/filedialog/FileDialog.qml
         qml/components/filedialog/FolderContents.qml
         qml/components/filedialog/HeaderBar.qml
@@ -423,3 +426,20 @@ target_link_libraries(test_restorestore PRIVATE
 )
 
 add_test(NAME test_restorestore COMMAND test_restorestore)
+
+add_executable(test_driveutils
+    tests/test_driveutils.cpp
+    src/core/driveutils.cpp
+    src/core/driveutils.hpp
+)
+
+target_include_directories(test_driveutils PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(test_driveutils PRIVATE
+    Qt6::Core
+    Qt6::Test
+)
+
+add_test(NAME test_driveutils COMMAND test_driveutils)

@@ -98,6 +98,14 @@ StyledRect {
                 root.cwd = root.pathToCwd(mountPoint);
             }
         }
+        function onDeviceUnmounted(devicePath, mountPoint) {
+            if (!mountPoint || mountPoint.length === 0)
+                return;
+            const path = root.currentPath;
+            const prefix = mountPoint.endsWith("/") ? mountPoint : mountPoint + "/";
+            if (path === mountPoint || path.startsWith(prefix))
+                root.cwd = ["Home"];
+        }
     }
 
     Shortcut {
