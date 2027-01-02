@@ -15,6 +15,7 @@ Window {
     readonly property bool isDaemon: AppController.dialogMode === AppController.None
     readonly property bool isDark: !Colours.light
     property bool applyingDialogGeometry: false
+    property bool geometryApplyQueued: false
     property real appliedDialogWidth: -1
     property real appliedDialogHeight: -1
 
@@ -30,17 +31,6 @@ Window {
     height: 520
     minimumWidth: 0
     minimumHeight: 0
-
-    readonly property int availableScreenWidth: {
-        const available = Screen.desktopAvailableWidth;
-        return Math.max(1, available > 0 ? available : Screen.width);
-    }
-    readonly property int availableScreenHeight: {
-        const available = Screen.desktopAvailableHeight;
-        return Math.max(1, available > 0 ? available : Screen.height);
-    }
-    readonly property real screenOriginX: Screen.virtualX
-    readonly property real screenOriginY: Screen.virtualY
 
     Settings {
         id: dialogSettings
@@ -85,20 +75,26 @@ Window {
         return Math.max(0, item.dialogMinimumHeight);
     }
 
-    function centerDialogOnScreen() {
-        const availableWidth = availableScreenWidth;
-        const availableHeight = availableScreenHeight;
-        window.x = Math.round(screenOriginX + (availableWidth - window.width) / 2);
-        window.y = Math.round(screenOriginY + (availableHeight - window.height) / 2);
+    function availableScreenGeometry() {
+        const geometry = AppController.availableGeometryForWindow(window);
+        if (geometry && geometry.width > 0 && geometry.height > 0)
+            return geometry;
+        return Qt.rect(0, 0, 1280, 720);
+    }
+
+    function centerDialogOnScreen(geometry) {
+        const available = geometry ? geometry : availableScreenGeometry();
+        window.x = Math.round(available.x + (available.width - window.width) / 2);
+        window.y = Math.round(available.y + (available.height - window.height) / 2);
     }
 
     function applyDialogGeometry() {
         const item = activeLoader.item;
 
         if (isFullscreenOverlay) {
+            window.applyingDialogGeometry = true;
             window.minimumWidth = 0;
             window.minimumHeight = 0;
-            window.applyingDialogGeometry = true;
             window.width = Screen.width;
             window.height = Screen.height;
             window.applyingDialogGeometry = false;
@@ -107,14 +103,19 @@ Window {
             return;
         }
 
-        if (!item) {
-            window.minimumWidth = 0;
-            window.minimumHeight = 0;
-            return;
-        }
-
+        // A maximized/fullscreen state survives hiding the window. Clear it even
+        // while hidden so the next normal dialog is not reopened maximized.
+        AppController.clearMaximizedOrFullscreenState(window);
         if (window.visibility === Window.FullScreen || window.visibility === Window.Maximized)
             window.showNormal();
+
+        if (!item) {
+            window.applyingDialogGeometry = true;
+            window.minimumWidth = 0;
+            window.minimumHeight = 0;
+            window.applyingDialogGeometry = false;
+            return;
+        }
 
         const remember = itemRemembersDialogSize(item);
         let preferredWidth = dialogPreferredWidthFor(item);
@@ -124,8 +125,9 @@ Window {
         if (remember && dialogSettings.fileDialogHeight > 0)
             preferredHeight = dialogSettings.fileDialogHeight;
 
-        const availableWidth = availableScreenWidth;
-        const availableHeight = availableScreenHeight;
+        const screenGeometry = availableScreenGeometry();
+        const availableWidth = screenGeometry.width;
+        const availableHeight = screenGeometry.height;
         const maximumWidth = Math.max(1, availableWidth * 0.9);
         const maximumHeight = Math.max(1, availableHeight * 0.85);
         const minimumWidth = Math.min(dialogMinimumWidthFor(item), availableWidth);
@@ -135,15 +137,24 @@ Window {
         const targetHeight = Math.round(Math.min(availableHeight,
             Math.max(minimumHeight, Math.min(preferredHeight, maximumHeight))));
 
+        window.applyingDialogGeometry = true;
         window.minimumWidth = Math.round(minimumWidth);
         window.minimumHeight = Math.round(minimumHeight);
         window.appliedDialogWidth = targetWidth;
         window.appliedDialogHeight = targetHeight;
-        window.applyingDialogGeometry = true;
         window.width = targetWidth;
         window.height = targetHeight;
         window.applyingDialogGeometry = false;
-        centerDialogOnScreen();
+        centerDialogOnScreen(screenGeometry);
+    }
+
+    function scheduleApplyDialogGeometry() {
+        if (geometryApplyQueued) return;
+        geometryApplyQueued = true;
+        Qt.callLater(function() {
+            window.geometryApplyQueued = false;
+            window.applyDialogGeometry();
+        });
     }
 
     function saveDialogSizeNow() {
@@ -179,7 +190,8 @@ Window {
 
     onWidthChanged: scheduleSaveDialogSize()
     onHeightChanged: scheduleSaveDialogSize()
-    onIsFullscreenOverlayChanged: applyDialogGeometry()
+    onIsFullscreenOverlayChanged: scheduleApplyDialogGeometry()
+    onScreenChanged: if (window.visible) window.scheduleApplyDialogGeometry()
 
     function finishDialog(results, status) {
         console.log("finishDialog called: status=", status, "portalHandle=", AppController.portalHandle, "results=", JSON.stringify(results))
@@ -202,7 +214,7 @@ Window {
     Component.onCompleted: {
         if (isFullscreenOverlay)
             window.showFullScreen();
-        applyDialogGeometry();
+        scheduleApplyDialogGeometry();
     }
 
     // Closing the window is the same as cancelling, so the app that asked gets its answer
@@ -212,15 +224,30 @@ Window {
     }
 
     onVisibleChanged: {
-        if (visible && !isFullscreenOverlay)
-            centerDialogOnScreen();
+        if (visible)
+            scheduleApplyDialogGeometry();
     }
 
     Connections {
         target: activeLoader
 
         function onItemChanged(): void {
-            window.applyDialogGeometry();
+            window.scheduleApplyDialogGeometry();
+        }
+    }
+
+    Connections {
+        target: window.screen
+        ignoreUnknownSignals: true
+
+        function onWidthChanged(): void {
+            if (window.visible)
+                window.scheduleApplyDialogGeometry();
+        }
+
+        function onHeightChanged(): void {
+            if (window.visible)
+                window.scheduleApplyDialogGeometry();
         }
     }
 

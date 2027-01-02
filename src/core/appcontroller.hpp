@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QJSEngine>
+#include <QRect>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -223,6 +224,8 @@ public:
     Q_INVOKABLE void reject();
     Q_INVOKABLE void quit();
     Q_INVOKABLE void finishPortalRequest(const QString& handlePath, quint32 response, const QVariantMap& results);
+    Q_INVOKABLE QRect availableGeometryForWindow(QObject* windowObject) const;
+    Q_INVOKABLE void clearMaximizedOrFullscreenState(QObject* windowObject) const;
 
     Q_INVOKABLE QVariantList pickColorAt(int x, int y);
     Q_INVOKABLE QString saveScreenshotRegion(int x, int y, int width, int height);

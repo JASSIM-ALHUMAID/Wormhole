@@ -3,11 +3,14 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QScreen>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUrl>
+#include <QWindow>
 #include "screencast/waylandcapture.hpp"
 
 namespace wormhole::core {
@@ -30,6 +33,23 @@ void AppController::setDialogMode(DialogMode mode) {
         m_dialogMode = mode;
         emit dialogModeChanged();
     }
+}
+
+QRect AppController::availableGeometryForWindow(QObject* windowObject) const {
+    QScreen* screen = nullptr;
+    if (auto* window = qobject_cast<QWindow*>(windowObject))
+        screen = window->screen();
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+    return screen ? screen->availableGeometry() : QRect();
+}
+
+void AppController::clearMaximizedOrFullscreenState(QObject* windowObject) const {
+    auto* window = qobject_cast<QWindow*>(windowObject);
+    if (!window) return;
+    const Qt::WindowStates states = window->windowStates();
+    if (states & (Qt::WindowMaximized | Qt::WindowFullScreen))
+        window->setWindowStates(Qt::WindowNoState);
 }
 
 void AppController::setTitle(const QString& title) {
