@@ -23,6 +23,13 @@ StyledRect {
     property real zoomLevel: 80
     property int viewMode: AppController.viewMode
 
+    // Preferred and minimum geometry for the window hosting this dialog.
+    readonly property real dialogPreferredWidth: 1000
+    readonly property real dialogPreferredHeight: 600
+    readonly property real dialogMinimumWidth: 780
+    readonly property real dialogMinimumHeight: 460
+    readonly property bool dialogRememberSize: true
+
     signal accepted(string path)
     signal rejected()
 
@@ -189,8 +196,8 @@ StyledRect {
         }
     }
 
-    implicitWidth: 1000
-    implicitHeight: 600
+    implicitWidth: dialogPreferredWidth
+    implicitHeight: dialogPreferredHeight
     color: Colours.tPalette.m3surface
 
     RowLayout {
